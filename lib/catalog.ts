@@ -522,6 +522,8 @@ export type RailJacket = {
   gallery: Photo[];
 };
 
+const cutout = (p: Photo): Photo => ({ ...p, src: p.src.replace(/.webp$/, "-cutout.webp") });
+
 export function railJackets(): RailJacket[] {
   return products
     .filter((p) => p.category === "long-sleeve")
@@ -539,8 +541,8 @@ export function railJackets(): RailJacket[] {
           price: p.price,
           sizes: sizesFor(p.category),
           details: p.details,
-          front,
-          back,
+          front: cutout(front),
+          back: cutout(back),
           gallery,
         },
       ];
