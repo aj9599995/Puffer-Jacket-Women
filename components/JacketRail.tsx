@@ -10,8 +10,7 @@ import JacketModal from "./JacketModal";
 // its details, sizes, colour and the add to bag control.
 export default function JacketRail({ jackets }: { jackets: RailJacket[] }) {
   const reduce = useReducedMotion();
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const open = jackets.find((j) => j.slug === openSlug) ?? null;
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <>
@@ -33,7 +32,7 @@ export default function JacketRail({ jackets }: { jackets: RailJacket[] }) {
                   <button
                     type="button"
                     className="hangrail__card"
-                    onClick={() => setOpenSlug(j.slug)}
+                    onClick={() => setOpenIndex(i)}
                     aria-label={`Open ${j.name}`}
                   >
                     <span className="hangrail__flip">
@@ -65,7 +64,14 @@ export default function JacketRail({ jackets }: { jackets: RailJacket[] }) {
           </ul>
         </div>
       </div>
-      {open && <JacketModal jacket={open} onClose={() => setOpenSlug(null)} />}
+      {openIndex !== null && (
+        <JacketModal
+          jackets={jackets}
+          index={openIndex}
+          onIndex={setOpenIndex}
+          onClose={() => setOpenIndex(null)}
+        />
+      )}
     </>
   );
 }

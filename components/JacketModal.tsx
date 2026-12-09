@@ -1,84 +1,169 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X } from "@phosphor-icons/react";
-import AddToBag from "./AddToBag";
+import { ArrowLeft, ArrowRight, Check, X } from "@phosphor-icons/react";
+import { useCart } from "./CartProvider";
+import { swatchFor } from "@/lib/swatch";
 import type { RailJacket } from "@/lib/catalog";
-import type { Photo } from "@/lib/images";
 
-// The view name is the last part of the photo's alt text, e.g. "front" or "three-quarter".
-const viewName = (p: Photo) => (p.alt.split(", ").pop() ?? "").replace(" view", "");
+type View = "front" | "back";
 
-// A product dialog. It opens as a modal, so Escape, the close button and a click
-// on the backdrop all close it, and focus stays inside it while it is open.
-export default function JacketModal({ jacket, onClose }: { jacket: RailJacket; onClose: () => void }) {
+// The product dialog from the rail. A light stage holds the product photo
+// hanging from a hook; a floating card holds the details, the front or back
+// toggle, sizes and the add to bag control. Prev and next move along the rail.
+export default function JacketModal({
+  jackets,
+  index,
+  onIndex,
+  onClose,
+}: {
+  jackets: RailJacket[];
+  index: number;
+  onIndex: (i: number) => void;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [view, setView] = useState<Photo>(jacket.front);
 
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
   }, []);
 
-  const price = jacket.price === null ? "Price to confirm" : `$${jacket.price}`;
+  const jacket = jackets[index];
+  const total = jackets.length;
 
   return (
     <dialog
       ref={ref}
       className="jmodal"
-      aria-labelledby="jmodal-title"
+      aria-label={jacket.name}
       onClose={onClose}
       onClick={(e) => {
         if (e.target === ref.current) ref.current?.close();
       }}
     >
-      <div className="jmodal__inner">
-        <button type="button" className="jmodal__close" onClick={() => ref.current?.close()} aria-label="Close">
-          <X size={20} aria-hidden="true" />
-        </button>
+      <JacketView key={jacket.slug} jacket={jacket} />
 
-        <div className="jmodal__media">
-          <img
-            className="jmodal__image"
-            src={view.src}
-            alt={view.alt}
-            width={view.width}
-            height={view.height}
-            key={view.src}
-          />
-          <div className="jmodal__views" role="group" aria-label="Choose a view">
-            {jacket.gallery.map((p) => (
-              <button
-                key={p.src}
-                type="button"
-                aria-pressed={p.src === view.src}
-                onClick={() => setView(p)}
-              >
-                {viewName(p)}
+      <button type="button" className="jmodal__close" onClick={() => ref.current?.close()} aria-label="Close">
+        <X size={18} aria-hidden="true" />
+      </button>
+
+      <nav className="jmodal__nav" aria-label="Browse jackets">
+        <button
+          type="button"
+          onClick={() => onIndex((index - 1 + total) % total)}
+          aria-label="Previous jacket"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+        </button>
+        <span>
+          NO. {String(index + 1).padStart(2, "0")} — {String(total).padStart(2, "0")}
+        </span>
+        <button type="button" onClick={() => onIndex((index + 1) % total)} aria-label="Next jacket">
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      </nav>
+    </dialog>
+  );
+}
+
+// Everything that depends on the jacket lives here, so switching jackets
+// resets the view and the size choice.
+function JacketView({ jacket }: { jacket: RailJacket }) {
+  const { add } = useCart();
+  const [view, setView] = useState<View>("front");
+  const [size, setSize] = useState<string | null>(null);
+  const [added, setAdded] = useState(false);
+
+  const photo = view === "front" ? jacket.front : jacket.back;
+  const price = jacket.price === null ? "Price to confirm" : `$${jacket.price}`;
+
+  function handleAdd() {
+    if (!size) return;
+    add({ slug: jacket.slug, name: jacket.name, colour: jacket.colour, size });
+    setAdded(true);
+  }
+
+  return (
+    <div className="jmodal__stage">
+      <div className="jmodal__card">
+        <div className="jmodal__top">
+          <span className="jmodal__no">Women&apos;s puffer</span>
+          <span className="jmodal__price">{price}</span>
+        </div>
+
+        <h2 id="jmodal-title">{jacket.name}</h2>
+        <p className="jmodal__summary">{jacket.summary}</p>
+
+        <div className="jmodal__row">
+          <div className="jmodal__toggle" role="group" aria-label="Choose a view">
+            {(["front", "back"] as View[]).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                {v === "front" ? "Front" : "Back"}
               </button>
             ))}
           </div>
+          <span className="jmodal__colour">
+            <span className="jmodal__swatch" style={{ background: swatchFor(jacket.colour) }} aria-hidden="true" />
+            {jacket.colour}
+          </span>
         </div>
 
-        <div className="jmodal__info">
-          <h2 id="jmodal-title">{jacket.name}</h2>
-          <p className="jmodal__price">{price}</p>
-          <p className="jmodal__summary">{jacket.summary}</p>
-          <dl className="jmodal__specs">
-            <dt>Length</dt>
-            <dd>{jacket.details.length}</dd>
-            <dt>Neck</dt>
-            <dd>{jacket.details.neck}</dd>
-            <dt>Front</dt>
-            <dd>{jacket.details.front}</dd>
-            <dt>Pockets</dt>
-            <dd>{jacket.details.pockets}</dd>
-            <dt>Quilting</dt>
-            <dd>{jacket.details.quilting}</dd>
-          </dl>
-          <AddToBag slug={jacket.slug} name={jacket.name} colour={jacket.colour} sizes={jacket.sizes} />
+        <p className="jmodal__label">Choose a size</p>
+        <div className="jmodal__sizes" role="group" aria-label="Sizes">
+          {jacket.sizes.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={size === s}
+              onClick={() => {
+                setSize(s);
+                setAdded(false);
+              }}
+            >
+              {s}
+            </button>
+          ))}
         </div>
+
+        <dl className="jmodal__specs">
+          <dt>Length</dt>
+          <dd>{jacket.details.length}</dd>
+          <dt>Neck</dt>
+          <dd>{jacket.details.neck}</dd>
+          <dt>Pockets</dt>
+          <dd>{jacket.details.pockets}</dd>
+          <dt>Quilting</dt>
+          <dd>{jacket.details.quilting}</dd>
+        </dl>
+
+        <button
+          type="button"
+          className="jmodal__add"
+          onClick={handleAdd}
+          disabled={!size}
+          aria-live="polite"
+        >
+          {added ? (
+            <>
+              <Check size={16} aria-hidden="true" /> Added to bag
+            </>
+          ) : size ? (
+            <>
+              Add to bag <span className="jmodal__chip">{price}</span>
+            </>
+          ) : (
+            "Choose a size first"
+          )}
+        </button>
       </div>
-    </dialog>
+
+      <div className="jmodal__hang">
+        <svg className="jmodal__hook" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 2 V14 M20 14 C 20 14 14 20 14 22 C 14 25 20 28 20 28 C 20 28 26 25 26 22 C 26 20 20 14 20 14" />
+        </svg>
+        <img className="jmodal__image" src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />
+      </div>
+    </div>
   );
 }
