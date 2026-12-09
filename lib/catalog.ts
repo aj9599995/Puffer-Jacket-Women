@@ -506,3 +506,43 @@ export function galleryForProduct(product: Product): Photo[] {
 export function colourOptionsFor(product: Product): ColourVariant[] {
   return product.variants ?? [{ colour: product.colour, photos: galleryForProduct(product) }];
 }
+
+// A jacket or coat on the homepage rail. Only styles with both a front and a
+// back photo are listed, because the rail flips between the two.
+export type RailJacket = {
+  slug: string;
+  name: string;
+  colour: string;
+  summary: string;
+  price: number | null;
+  sizes: string[];
+  details: ProductDetails;
+  front: Photo;
+  back: Photo;
+  gallery: Photo[];
+};
+
+export function railJackets(): RailJacket[] {
+  return products
+    .filter((p) => p.category === "long-sleeve")
+    .flatMap((p) => {
+      const gallery = galleryForProduct(p);
+      const front = gallery.find((g) => /front view/.test(g.alt));
+      const back = gallery.find((g) => /back view/.test(g.alt));
+      if (!front || !back) return [];
+      return [
+        {
+          slug: p.slug,
+          name: p.name,
+          colour: p.colour,
+          summary: p.summary,
+          price: p.price,
+          sizes: sizesFor(p.category),
+          details: p.details,
+          front,
+          back,
+          gallery,
+        },
+      ];
+    });
+}

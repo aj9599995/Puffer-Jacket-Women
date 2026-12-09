@@ -6683,3 +6683,314 @@ button.swatch {
   max-width: 880px;
   margin: 0 auto;
 }
+
+/* Jacket rail: jackets hang from a bar; each one flips from back to front on hover */
+.hangrail {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 0 28px;
+  scrollbar-width: thin;
+}
+
+.hangrail__track {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 var(--gutter);
+}
+
+.hangrail__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(#5d6150, #2e3127);
+  box-shadow: 0 3px 8px rgba(32, 35, 31, 0.25);
+}
+
+.hangrail__list {
+  display: flex;
+  gap: clamp(20px, 3vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hangrail__item {
+  flex: 0 0 auto;
+  width: 232px;
+  scroll-snap-align: start;
+}
+
+.hangrail__hang {
+  transform-origin: 50% 0;
+}
+
+.hangrail__hang:hover {
+  animation: hangSwing 1.3s ease-in-out;
+}
+
+@keyframes hangSwing {
+  0% { transform: rotate(0deg); }
+  22% { transform: rotate(1.8deg); }
+  48% { transform: rotate(-1.2deg); }
+  72% { transform: rotate(0.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.hangrail__hanger {
+  display: block;
+  width: 100%;
+  height: 64px;
+  fill: none;
+  stroke: #6b6558;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.hangrail__card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 1100px;
+  margin-top: -4px;
+}
+
+.hangrail__flip {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hangrail__face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 22px 30px -20px rgba(32, 35, 31, 0.5);
+}
+
+.hangrail__face--front {
+  transform: rotateY(180deg);
+}
+
+.hangrail__hang:hover .hangrail__flip,
+.hangrail__card:focus-visible .hangrail__flip {
+  transform: rotateY(180deg) translateY(-6px);
+}
+
+.hangrail__card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.hangrail__name {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0 0;
+  font-size: var(--fs-small);
+}
+
+.hangrail__name span:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hangrail__price {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hangrail__flip {
+    transition: none;
+  }
+
+  .hangrail__hang:hover {
+    animation: none;
+  }
+}
+
+/* Jacket dialog */
+.jmodal {
+  width: min(980px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 40px 80px -30px rgba(20, 22, 18, 0.5);
+}
+
+.jmodal::backdrop {
+  background: rgba(20, 22, 18, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.jmodal[open] {
+  animation: jmodalIn 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jmodal[open]::backdrop {
+  animation: jmodalFade 0.4s ease;
+}
+
+@keyframes jmodalIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes jmodalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.jmodal__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  max-height: calc(100dvh - 32px);
+}
+
+.jmodal__media {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 28px;
+  background: var(--stone);
+  min-height: 0;
+}
+
+.jmodal__image {
+  width: 100%;
+  height: auto;
+  max-height: 68dvh;
+  object-fit: contain;
+  border-radius: 4px;
+  animation: jmodalSwap 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes jmodalSwap {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.jmodal__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jmodal__views button {
+  padding: 8px 14px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  text-transform: capitalize;
+  cursor: pointer;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.jmodal__views button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+
+.jmodal__info {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: clamp(24px, 3vw, 40px);
+  overflow-y: auto;
+  max-height: calc(100dvh - 32px);
+}
+
+.jmodal__info h2 {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+}
+
+.jmodal__price {
+  margin: 0;
+  font-weight: 600;
+}
+
+.jmodal__summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.jmodal__specs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 18px;
+  margin: 0;
+  font-size: var(--fs-small);
+}
+
+.jmodal__specs dt {
+  color: var(--muted);
+}
+
+.jmodal__specs dd {
+  margin: 0;
+}
+
+.jmodal__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.4);
+}
+
+body:has(.jmodal[open]) {
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .jmodal__inner {
+    grid-template-columns: 1fr;
+    max-height: none;
+  }
+
+  .jmodal {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+
+  .jmodal__info {
+    max-height: none;
+    overflow: visible;
+  }
+}
