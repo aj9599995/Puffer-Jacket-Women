@@ -6727,6 +6727,7 @@ button.swatch {
 
 .hangrail__hang {
   transform-origin: 50% 0;
+  position: relative;
 }
 
 .hangrail__hang:hover {
@@ -6742,15 +6743,20 @@ button.swatch {
 }
 
 .hangrail__hanger {
-  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 64px;
+  height: auto;
+  z-index: 2;
   fill: none;
   stroke: #6b6558;
-  stroke-width: 2.2;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
 }
 
 .hangrail__card {
@@ -6761,7 +6767,7 @@ button.swatch {
   background: none;
   cursor: pointer;
   perspective: 1100px;
-  margin-top: -4px;
+  margin-top: 40px;
 }
 
 .hangrail__flip {
@@ -7073,22 +7079,29 @@ button.swatch {
   min-width: 0;
 }
 
-.jmodal__hook {
-  width: 34px;
-  height: 36px;
+.jmodal__hanger {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: min(300px, 90%);
+  height: auto;
   fill: none;
   stroke: #6b6558;
-  stroke-width: 2;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
 }
 
 .jmodal__image {
   display: block;
+  position: relative;
+  z-index: 1;
   width: auto;
   max-width: 100%;
   max-height: 60vh;
+  margin-top: -40px;
   object-fit: contain;
   border-radius: 6px;
   filter: drop-shadow(0 30px 36px rgba(40, 36, 28, 0.22));

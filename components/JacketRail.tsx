@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { RailJacket } from "@/lib/catalog";
 import JacketModal from "./JacketModal";
+import Hanger from "./Hanger";
 
 // A horizontal rail of jackets on hangers. At rest each jacket shows its back;
 // hovering (or keyboard focus) flips it to show the front. Selecting one opens
@@ -28,7 +29,7 @@ export default function JacketRail({ jackets }: { jackets: RailJacket[] }) {
                 transition={{ duration: 0.8, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}
               >
                 <div className="hangrail__hang">
-                  <Hanger />
+                  <Hanger className="hangrail__hanger" />
                   <button
                     type="button"
                     className="hangrail__card"
@@ -76,11 +77,3 @@ export default function JacketRail({ jackets }: { jackets: RailJacket[] }) {
   );
 }
 
-function Hanger() {
-  return (
-    <svg className="hangrail__hanger" viewBox="0 0 220 64" aria-hidden="true" focusable="false">
-      <path d="M110 5 C110 -1 120 -1 120 5 C120 10 112 11 110 15 L110 22" />
-      <path d="M110 22 L16 56 Q9 60 17 60 L203 60 Q211 60 204 56 Z" />
-    </svg>
-  );
-}
