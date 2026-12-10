@@ -123,6 +123,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       </div>
 
       <ProductPurchase
+        price={product.price}
         slug={product.slug}
         name={product.name}
         summary={product.summary}
