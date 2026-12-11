@@ -7192,3 +7192,195 @@ body:has(.jmodal[open]) {
     animation: none;
   }
 }
+
+/* Boxed jacket rail: a tinted luxury box per jacket */
+.boxrail {
+  position: relative;
+  padding: 8px 0 40px;
+}
+
+.boxrail__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--gutter) 18px;
+}
+
+.boxrail__count {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.boxrail__controls {
+  display: flex;
+  gap: 8px;
+}
+
+.boxrail__controls button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.boxrail__controls button:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.boxrail__track {
+  display: flex;
+  gap: clamp(14px, 2vw, 24px);
+  margin: 0;
+  padding: 4px var(--gutter) 8px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.boxrail__track::-webkit-scrollbar {
+  display: none;
+}
+
+.boxrail__item {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.boxrail__box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: clamp(260px, 30vw, 380px);
+  height: clamp(420px, 52vw, 540px);
+  padding: 22px;
+  border: 1px solid rgba(32, 35, 31, 0.06);
+  border-radius: 22px;
+  overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--tint) 26%, #fff) 0%, #f4f2ec 70%);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.5s var(--ease), border-color 0.5s var(--ease);
+}
+
+.boxrail__box:hover,
+.boxrail__box:focus-visible {
+  border-color: rgba(32, 35, 31, 0.14);
+  box-shadow: 0 30px 60px -36px rgba(32, 35, 31, 0.5);
+}
+
+.boxrail__box:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.boxrail__index {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.boxrail__photo {
+  position: absolute;
+  inset: 56px 14px 72px;
+  display: grid;
+  place-items: center;
+  transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg));
+  transition: transform 0.5s var(--ease);
+  will-change: transform;
+}
+
+.boxrail__img {
+  grid-area: 1 / 1;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 26px rgba(32, 35, 31, 0.24));
+  transition: opacity 0.45s ease, transform 0.6s var(--ease);
+}
+
+.boxrail__img--back {
+  opacity: 0;
+}
+
+.boxrail__img--shown {
+  opacity: 1;
+}
+
+.boxrail__img--hidden {
+  opacity: 0;
+}
+
+.boxrail__box:hover .boxrail__img {
+  transform: scale(1.04);
+}
+
+.boxrail__meta {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.boxrail__name {
+  font-family: var(--display);
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.boxrail__price {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.boxrail__progress {
+  position: relative;
+  height: 2px;
+  margin: 10px var(--gutter) 0;
+  background: var(--hairline);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.boxrail__progress span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left center;
+  transition: transform 0.2s linear;
+}
+
+@media (max-width: 640px) {
+  .boxrail__box {
+    width: 74vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boxrail__photo,
+  .boxrail__img,
+  .boxrail__progress span {
+    transition: none;
+  }
+}
