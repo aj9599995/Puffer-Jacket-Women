@@ -7101,7 +7101,7 @@ button.swatch {
   width: auto;
   max-width: 100%;
   max-height: 60vh;
-  margin-top: -40px;
+  margin-top: 0;
   object-fit: contain;
   border-radius: 6px;
   filter: drop-shadow(0 30px 36px rgba(40, 36, 28, 0.22));
