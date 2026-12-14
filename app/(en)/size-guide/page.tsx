@@ -23,11 +23,11 @@ const crumbs = [
 ];
 
 const chart = [
-  { size: "XS (0-2)", bust: "33", waist: "27", hip: "36" },
-  { size: "S (4-6)", bust: "35", waist: "29", hip: "38" },
-  { size: "M (8-10)", bust: "37", waist: "31", hip: "40" },
-  { size: "L (12-14)", bust: "40", waist: "34", hip: "43" },
-  { size: "XL (16-18)", bust: "43.5", waist: "38", hip: "46.5" },
+  { size: "XS (2-4)", bust: "33-34", waist: "–", hip: "–", sleeve: "29 5/8-30" },
+  { size: "S (6)", bust: "35", waist: "28 1/2", hip: "38 1/2", sleeve: "30 3/8" },
+  { size: "M (8)", bust: "36", waist: "29 1/2", hip: "39 1/2", sleeve: "30 3/4" },
+  { size: "L (10)", bust: "37", waist: "31", hip: "41", sleeve: "31 1/8" },
+  { size: "XL (12)", bust: "38 1/2", waist: "32 1/2", hip: "42 1/2", sleeve: "31 1/2" },
 ];
 
 const steps = [
